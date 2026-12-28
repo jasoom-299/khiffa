@@ -299,6 +299,9 @@ namespace Khiffa
     public class HiberOp : Op
     {
         static object Cur() { return Reg.Get("HKLM", @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled"); }
+        [DllImport("powrprof.dll")] static extern bool GetPwrCapabilities([Out] byte[] c);
+        // offered only where the machine can hibernate (SystemS4, or a hibernation file is there)
+        public override bool Available() { var c = new byte[128]; try { return GetPwrCapabilities(c) && (c[6] != 0 || c[8] != 0); } catch { return false; } }
         public override string Key { get { return "hiber"; } }
         public override bool IsApplied() { var c = Cur(); return c is int && (int)c == 0; }
         public override void Save(string id)

@@ -55,8 +55,7 @@ class Tests
             }
             catch (Exception x)
             {
-                bool hw = t.Id == "hibernate" || t.Id == "power_plan"; // a virtual machine may not support these
-                if (!hw) Ok(false, phase + " " + t.Id + ": " + x.Message); else Console.WriteLine("skip  " + t.Id + ": " + x.Message);
+                Ok(false, phase + " " + t.Id + ": " + x.Message);
                 Ok(State(t) == before, t.Id + " not rolled back after a failure");
             }
         }
