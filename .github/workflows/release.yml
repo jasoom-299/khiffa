@@ -47,3 +47,23 @@ jobs:
           if (-not $env:NOTES) { $env:NOTES = "Khiffa $env:VERSION" }
           $env:NOTES | Out-File notes.txt -Encoding utf8
           gh release create "v$env:VERSION" out/Khiffa.exe shots/plan.png shots/restore.png shots/home.png shots/health.png --target $env:GITHUB_SHA --title "خفّة $env:VERSION" --notes-file notes.txt --latest
+      # يشغل الإصدار اللي قبله مثل ما هو عند الناس، ويتأكد إنه يبدل نفسه بهذا الإصدار
+      - name: Previous version updates itself
+        if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $prev = gh release list --limit 2 --json tagName --jq '.[1].tagName'
+          if (-not $prev) { Write-Output 'no earlier release'; exit 0 }
+          gh release download $prev -p Khiffa.exe -D prev
+          $exe = Resolve-Path prev\Khiffa.exe
+          Write-Output "before: $((Get-Item $exe).VersionInfo.FileVersion)"
+          Start-Process $exe
+          $want = "$env:VERSION.0"
+          foreach ($i in 1..45) { Start-Sleep 2; if ((Test-Path $exe) -and (Get-Item $exe).VersionInfo.FileVersion -eq $want) { break } }
+          Start-Sleep 8
+          $now = (Get-Item $exe).VersionInfo.FileVersion
+          $run = @(Get-Process Khiffa -ErrorAction SilentlyContinue)
+          Write-Output "after: $now, running: $($run.Count), version in memory: $($run | ForEach-Object { $_.MainModule.FileVersionInfo.FileVersion })"
+          $run | Stop-Process -Force
+          if ($now -ne $want -or $run.Count -ne 1) { exit 1 }

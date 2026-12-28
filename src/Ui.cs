@@ -154,7 +154,7 @@ namespace Khiffa
             var tiles = new UniformGrid { Rows = 1, Margin = new Thickness(-5, 16, -5, 0) }; var plan = new StackPanel { Margin = new Thickness(0, 22, 0, 0) };
             foreach (Goal g in Enum.GetValues(typeof(Goal)))
             {
-                var goal = g; var txt = new StackPanel(); txt.Children.Add(new TextBlock { Text = Theme.Names[g], FontSize = 31, FontWeight = Bold, FlowDirection = FlowDirection.RightToLeft });
+                var goal = g; var txt = new StackPanel(); txt.Children.Add(new Viewbox { Stretch = Stretch.Uniform, StretchDirection = StretchDirection.DownOnly, HorizontalAlignment = HorizontalAlignment.Left, Child = new TextBlock { Text = Theme.Names[g], FontSize = 31, FontWeight = Bold } });
                 txt.Children.Add(new TextBlock { Text = Theme.Subs[g], FontSize = 13.5, TextWrapping = TextWrapping.Wrap, Opacity = 0.85, Height = 42 });
                 var b = new ToggleButton { Content = txt, Height = 186, Margin = new Thickness(5, 0, 5, 0), BorderBrush = Theme.Goals[g], IsChecked = goals.Contains(g) }; b.SetResourceReference(StyleProperty, "Goal");
                 System.Windows.Automation.AutomationProperties.SetName(b, Theme.Names[g]);
