@@ -46,4 +46,4 @@ jobs:
         run: |
           if (-not $env:NOTES) { $env:NOTES = "Khiffa $env:VERSION" }
           $env:NOTES | Out-File notes.txt -Encoding utf8
-          gh release create "v$env:VERSION" out/Khiffa.exe --target $env:GITHUB_SHA --title "خفّة $env:VERSION" --notes-file notes.txt --latest
+          gh release create "v$env:VERSION" out/Khiffa.exe shots/plan.png shots/restore.png shots/home.png shots/health.png --target $env:GITHUB_SHA --title "خفّة $env:VERSION" --notes-file notes.txt --latest
